@@ -61,7 +61,11 @@ class _ReadPageState extends State<ReadPage> {
         } catch (error) {
           log("$error");
           if (!context.mounted) return;
-          displayInfoDialog(context, message: "$error");
+          displayInfoDialog(
+            context,
+            message: "$error".replaceAll("Exception: ", ""),
+            title: "⚠️ WARNING",
+          );
         }
       },
     );

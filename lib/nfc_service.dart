@@ -5,11 +5,8 @@ import 'package:crypto/crypto.dart';
 class NFCService {
   // Secret Key yang harus sama di kedua HP (Simetris)
   static const String _secretKey = "PALMASERASIH_SECRET_KEY";
-  // static const String _secretKey = "SECRET_KEY";
-
   // Konfigurasi: HMAC-SHA256 selalu menghasilkan 32 bytes
   static const int _signatureLength = 32;
-
   // --- LOGIKA HP A: Menulis ke NFC ---
   static Uint8List encode(String message) {
     // Ubah pesan ke Bytes
@@ -27,35 +24,27 @@ class NFCService {
   static String decode(Uint8List rawData) {
     // Validasi panjang input
     if (rawData.length < _signatureLength) {
-      throw Exception("⚠️ PERINGATAN: Data NFC tidak valid (terlalu pendek).");
+      throw Exception("Data NFC tidak valid (terlalu pendek).");
     }
-
     // Pisahkan Signature (32 byte terakhir)
     int splitIndex = rawData.length - _signatureLength;
     Uint8List receivedData = rawData.sublist(0, splitIndex);
     Uint8List receivedSignature = rawData.sublist(splitIndex);
     String message = utf8.decode(receivedData);
-
     // Hitung Ulang Signature untuk Verifikasi Integritas
     final key = utf8.encode(_secretKey);
     final hmacSha256 = Hmac(sha256, key);
     final computedSignature = hmacSha256.convert(receivedData);
-
     // Bandingkan Signature byte-per-byte (lebih aman)
     final computed = computedSignature.bytes;
     if (computed.length != receivedSignature.length) {
-      throw Exception(
-        "⚠️ PERINGATAN: Integritas Data Melanggar! Data telah diubah oleh pihak ketiga.",
-      );
+      throw Exception("Potential data integrity breach detected.");
     }
     for (int i = 0; i < computed.length; i++) {
       if (computed[i] != receivedSignature[i]) {
-        throw Exception(
-          "⚠️ PERINGATAN: Integritas Data Melanggar! Data telah diubah oleh pihak ketiga.",
-        );
+        throw Exception("Potential data integrity breach detected.");
       }
     }
-
     return message;
   }
 }

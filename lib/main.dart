@@ -14,11 +14,15 @@ class MyApp extends StatelessWidget {
   }
 }
 
-void displayInfoDialog(BuildContext context, {required String message}) {
+void displayInfoDialog(
+  BuildContext context, {
+  required String message,
+  String? title,
+}) {
   showDialog(
     context: context,
     builder: (context) => AlertDialog(
-      title: Text("Info"),
+      title: Text(title ?? "Info"),
       insetPadding: const EdgeInsets.all(24),
       contentPadding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
